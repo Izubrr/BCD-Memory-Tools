@@ -5,7 +5,7 @@
 ## English
 
 A PowerShell tool to exclude known-bad RAM pages (found by tools like
-MemTest86) from Windows' use, by writing directly to the registry-based
+MemTest86+) from Windows' use, by writing directly to the registry-based
 WHEA `BadPages` list — instead of `bcdedit /set {badmemory} badmemoryexclude`,
 which has a command-line length limit that breaks down for large PFN lists.
 
@@ -25,7 +25,7 @@ exclusion moved from the BCD `{badmemory}` element to the registry.
    }
    ```
 
-   Duplicates and gaps are fine — paste the raw MemTest86 output as-is.
+   Duplicates and gaps are fine — paste the raw MemTest86+ output as-is.
 
 3. Launch `run_as_admin.bat` (or run `BlockBadMemory.ps1` from an elevated
    PowerShell prompt).
@@ -180,7 +180,7 @@ backup first.
 
 - `BadPages` is normally populated automatically by Windows' Predictive
   Failure Analysis (PFA) from real ECC-reported errors. Manually seeding it
-  from MemTest86 results is a **community practice, not an
+  from MemTest86+ results is a **community practice, not an
   officially documented Microsoft workflow**. It has matched observed
   real-world data during verification, but Microsoft gives no guarantee of
   behavior.
@@ -224,7 +224,7 @@ PowerShell-инструмент для исключения заведомо н�
    }
    ```
 
-   Дубликаты и разрывы допустимы — можно вставить сырой вывод MemTest86
+   Дубликаты и разрывы допустимы — можно вставить сырой вывод MemTest86+
    как есть.
 
 3. Запустите `run_as_admin.bat` (или `BlockBadMemory.ps1` из PowerShell,
@@ -276,7 +276,7 @@ PowerShell-инструмент для исключения заведомо н�
 3. Расширяет этот диапазон на **2 страницы** в каждую сторону (защитный
    запас — ячейки памяти, соседние с подтверждённо неисправным адресом,
    статистически тоже с большей вероятностью деградируют, а заодно это
-   сглаживает мелкие разрывы в самом выводе MemTest86).
+   сглаживает мелкие разрывы в самом выводе MemTest86+).
 4. Исключает весь получившийся **сплошной диапазон** от `min - 2` до
    `max + 2`.
 
@@ -325,7 +325,7 @@ entries")**, который требует явного подтверждени
 
 - `BadPages` в норме заполняется автоматически механизмом Predictive
   Failure Analysis (PFA) на основе реальных ошибок ECC. Ручное заполнение
-  этого значения на основе результатов MemTest86 — это **практика
+  этого значения на основе результатов MemTest86+ — это **практика
   сообщества, а не официально задокументированный способ работы от
   Microsoft**. В ходе проверки она совпадала с реальными данными системы,
   но Microsoft не даёт никаких гарантий поведения.

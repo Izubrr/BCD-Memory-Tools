@@ -14,7 +14,7 @@ exclusion moved from the BCD `{badmemory}` element to the registry.
 
 ### Usage
 
-1. Run MemTest86 (or another tool that reports bad PFNs) and collect the
+1. Run MemTest86+ (or another tool that reports bad PFNs) and collect the
    list of failing physical addresses / PFNs.
 2. Put them into `config\memory_ranges.json` as a single space-separated
    hex string:
@@ -213,7 +213,7 @@ PowerShell-инструмент для исключения заведомо н�
 
 ### Использование
 
-1. Запустите MemTest86 (или другой инструмент, сообщающий проблемные PFN)
+1. Запустите MemTest86+ (или другой инструмент, сообщающий проблемные PFN)
    и соберите список неисправных физических адресов/PFN.
 2. Поместите их в `config\memory_ranges.json`, в виде одной строки
    hex-значений через пробел:

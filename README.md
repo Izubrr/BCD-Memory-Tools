@@ -12,6 +12,36 @@ which has a command-line length limit that breaks down for large PFN lists.
 Applies to **Windows 10 2004+ (build 19042+) and Windows 11**, where bad-page
 exclusion moved from the BCD `{badmemory}` element to the registry.
 
+### Usage
+
+1. Run MemTest86 (or another tool that reports bad PFNs) and collect the
+   list of failing physical addresses / PFNs.
+2. Put them into `config\memory_ranges.json` as a single space-separated
+   hex string:
+
+   ```json
+   {
+       "pfns": "0x26D641 0x26D642 0x26D643 0x26D663 0x26D67B"
+   }
+   ```
+
+   Duplicates and gaps are fine — paste the raw MemTest86 output as-is.
+
+3. Launch `run_as_admin.bat` (or run `BlockBadMemory.ps1` from an elevated
+   PowerShell prompt).
+4. Choose **1** to add the range from `config\memory_ranges.json`.
+5. **Reboot** — the exclusion only takes effect after a restart.
+
+#### Menu options
+
+| # | Action |
+|---|---|
+| 1 | Add the PFN range from `config\memory_ranges.json` to `BadPages` |
+| 2 | Remove **all** entries from `BadPages` (clears the exclusion list) |
+| 3 | Show current status (count, lowest/highest excluded PFN) |
+| 4 | Restore `BadPages` from a previous backup |
+| 0 | Exit |
+
 ### What it does
 
 - Reads/writes `HKLM\SYSTEM\CurrentControlSet\Control\WHEA\BadPages`
@@ -97,36 +127,6 @@ running process. That means:
 You can also drive it directly: `.\Install-StartupTask.ps1 -Install`,
 `-Uninstall`, or `-Status`.
 
-### Usage
-
-1. Run MemTest86 (or another tool that reports bad PFNs) and collect the
-   list of failing physical addresses / PFNs.
-2. Put them into `config\memory_ranges.json` as a single space-separated
-   hex string:
-
-   ```json
-   {
-       "pfns": "0x26D641 0x26D642 0x26D643 0x26D663 0x26D67B"
-   }
-   ```
-
-   Duplicates and gaps are fine — paste the raw MemTest86 output as-is.
-
-3. Launch `run_as_admin.bat` (or run `BlockBadMemory.ps1` from an elevated
-   PowerShell prompt).
-4. Choose **1** to add the range from `config\memory_ranges.json`.
-5. **Reboot** — the exclusion only takes effect after a restart.
-
-#### Menu options
-
-| # | Action |
-|---|---|
-| 1 | Add the PFN range from `config\memory_ranges.json` to `BadPages` |
-| 2 | Remove **all** entries from `BadPages` (clears the exclusion list) |
-| 3 | Show current status (count, lowest/highest excluded PFN) |
-| 4 | Restore `BadPages` from a previous backup |
-| 0 | Exit |
-
 ### How the range is computed
 
 The script does **not** exclude only the exact PFNs listed in
@@ -211,28 +211,6 @@ PowerShell-инструмент для исключения заведомо н�
 исключение плохих страниц памяти переехало из элемента BCD `{badmemory}`
 в реестр.
 
-### Что делает скрипт
-
-- Читает/пишет `HKLM\SYSTEM\CurrentControlSet\Control\WHEA\BadPages`
-  (`REG_BINARY`): плоский массив 8-байтовых little-endian `UInt64` —
-  номеров физических страниц (PFN, Page Frame Number), по одному на каждую
-  исключённую страницу памяти размером 4 КБ.
-- Перед каждой записью автоматически делает резервную копию предыдущего
-  значения (в виде сырых байт) в `C:\BadPagesBackup\`, чтобы можно было
-  откатиться, если после перезагрузки что-то пойдёт не так.
-- Объединяет новые PFN с уже существующим списком — самостоятельно никогда
-  не перезаписывает и не очищает предыдущие записи (см.
-  [Очищает ли скрипт предыдущие BadPages?](#очищает-ли-скрипт-предыдущие-badpages)).
-
-### Файлы
-
-| Файл | Назначение |
-|---|---|
-| `BlockBadMemory.ps1` | Основной скрипт (интерактивное меню). Требует прав администратора. |
-| `run_as_admin.bat` | Удобный лаунчер, запускающий скрипт с повышенными правами. |
-| `config\memory_ranges.json` | Входной файл: список PFN для исключения (редактируется вами). |
-| `backup/`, `logs/` | Служебные рабочие директории. |
-
 ### Использование
 
 1. Запустите MemTest86 (или другой инструмент, сообщающий проблемные PFN)
@@ -265,6 +243,28 @@ PowerShell-инструмент для исключения заведомо н�
 | 3 | Показать текущий статус (количество, минимальный/максимальный исключённый PFN) |
 | 4 | Восстановить `BadPages` из предыдущей резервной копии |
 | 0 | Выход |
+
+### Что делает скрипт
+
+- Читает/пишет `HKLM\SYSTEM\CurrentControlSet\Control\WHEA\BadPages`
+  (`REG_BINARY`): плоский массив 8-байтовых little-endian `UInt64` —
+  номеров физических страниц (PFN, Page Frame Number), по одному на каждую
+  исключённую страницу памяти размером 4 КБ.
+- Перед каждой записью автоматически делает резервную копию предыдущего
+  значения (в виде сырых байт) в `C:\BadPagesBackup\`, чтобы можно было
+  откатиться, если после перезагрузки что-то пойдёт не так.
+- Объединяет новые PFN с уже существующим списком — самостоятельно никогда
+  не перезаписывает и не очищает предыдущие записи (см.
+  [Очищает ли скрипт предыдущие BadPages?](#очищает-ли-скрипт-предыдущие-badpages)).
+
+### Файлы
+
+| Файл | Назначение |
+|---|---|
+| `BlockBadMemory.ps1` | Основной скрипт (интерактивное меню). Требует прав администратора. |
+| `run_as_admin.bat` | Удобный лаунчер, запускающий скрипт с повышенными правами. |
+| `config\memory_ranges.json` | Входной файл: список PFN для исключения (редактируется вами). |
+| `backup/`, `logs/` | Служебные рабочие директории. |
 
 ### Как вычисляется диапазон
 
